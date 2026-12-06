@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #04060c;
+  --foreground: #f1f5f9;
 }
 
 @theme inline {
@@ -12,15 +12,368 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: #04060c;
+  color: #f1f5f9;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* Architectural dot-grid backdrop */
+.bg-grid-pattern {
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(4, 6, 12, 0) 0%, rgba(4, 6, 12, 0.85) 100%);
+  background-size: 28px 28px, 100% 100%;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 18%, #000 35%, transparent 100%);
+}
+
+/* Subtle film grain for tactile depth */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Animated gradient text */
+@keyframes shimmer-text {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.text-prismatic {
+  background: linear-gradient(
+    110deg,
+    #f8fafc 0%,
+    #a5f3fc 26%,
+    #818cf8 52%,
+    #e879f9 76%,
+    #f8fafc 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-text 7s ease-in-out infinite;
+}
+
+/* =========================================================
+   WARPED / LIQUID GLASS BUTTON SYSTEM
+   Uses real SVG feDisplacementMap refraction + caustic rim
+   ========================================================= */
+.liquid-glass-btn {
+  --mx: 50%;
+  --my: 50%;
+  --btn-glow: rgba(56, 189, 248, 0.45);
+  --btn-rim-a: rgba(165, 243, 252, 0.72);
+  --btn-rim-b: rgba(129, 140, 248, 0.65);
+  --btn-tint: rgba(56, 189, 248, 0.16);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 48%,
+    var(--btn-tint) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.45),
+    inset 0 0 18px rgba(255, 255, 255, 0.08),
+    0 10px 30px -8px rgba(0, 0, 0, 0.75),
+    0 0 28px -6px var(--btn-glow);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 300ms ease,
+    opacity 200ms ease;
+}
+
+.liquid-glass-btn[data-variant="emerald"] {
+  --btn-glow: rgba(16, 185, 129, 0.5);
+  --btn-rim-a: rgba(167, 243, 208, 0.78);
+  --btn-rim-b: rgba(52, 211, 153, 0.62);
+  --btn-tint: rgba(16, 185, 129, 0.22);
+}
+
+.liquid-glass-btn[data-variant="violet"] {
+  --btn-glow: rgba(168, 85, 247, 0.48);
+  --btn-rim-a: rgba(240, 171, 252, 0.75);
+  --btn-rim-b: rgba(129, 140, 248, 0.68);
+  --btn-tint: rgba(139, 92, 246, 0.22);
+}
+
+.liquid-glass-btn[data-variant="ghost"] {
+  --btn-glow: rgba(148, 163, 184, 0.24);
+  --btn-rim-a: rgba(226, 232, 240, 0.42);
+  --btn-rim-b: rgba(100, 116, 139, 0.35);
+  --btn-tint: rgba(148, 163, 184, 0.08);
+}
+
+/* Optical backdrop warp layer */
+.liquid-glass-warp {
+  position: absolute;
+  inset: -4px;
+  z-index: -2;
+  backdrop-filter: blur(14px) saturate(190%) contrast(108%);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) contrast(108%);
+  filter: url(#liquid-glass-warp);
+  pointer-events: none;
+  transition: transform 350ms ease;
+}
+
+.liquid-glass-btn:hover:not(:disabled) .liquid-glass-warp {
+  transform: scale(1.06);
+}
+
+/* Chromatic specular rim */
+.liquid-glass-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: linear-gradient(
+    130deg,
+    var(--btn-rim-a) 0%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 255, 255, 0.04) 62%,
+    var(--btn-rim-b) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pointer-following liquid caustic sheen */
+.liquid-glass-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      140px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.42),
+      rgba(165, 243, 252, 0.14) 36%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.02) 48%,
+      transparent 100%
+    );
+  opacity: 0.72;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.liquid-glass-btn:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.75),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+    inset 0 0 24px rgba(255, 255, 255, 0.14),
+    0 16px 38px -8px rgba(0, 0, 0, 0.85),
+    0 0 42px -4px var(--btn-glow);
+}
+
+.liquid-glass-btn:hover:not(:disabled)::after {
+  opacity: 1;
+}
+
+.liquid-glass-btn:active:not(:disabled) {
+  transform: scale(0.97) !important;
+}
+
+/* Animated sweeping glare inside glass buttons */
+@keyframes glass-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.liquid-glass-sheen {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 42%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.34),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.liquid-glass-btn:hover:not(:disabled) .liquid-glass-sheen,
+.liquid-glass-btn[data-loading="true"] .liquid-glass-sheen {
+  animation: glass-sweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* =========================================================
+   SPOTLIGHT GLASS CARD SYSTEM
+   ========================================================= */
+.spotlight-card {
+  --sx: 50%;
+  --sy: 50%;
+  --spotlight-color: rgba(56, 189, 248, 0.14);
+  --spotlight-border: rgba(125, 211, 252, 0.45);
+  position: relative;
+  border-radius: 1.25rem;
+  background: linear-gradient(
+    160deg,
+    rgba(15, 23, 42, 0.72) 0%,
+    rgba(7, 11, 22, 0.82) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px -20px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms ease,
+    box-shadow 260ms ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    280px circle at var(--sx) var(--sy),
+    var(--spotlight-border),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--sx) var(--sy),
+    var(--spotlight-color),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+.spotlight-card:hover {
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+/* Glass input styling */
+.glass-input {
+  background: rgba(6, 10, 20, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.glass-input:hover:not(:disabled) {
+  border-color: rgba(148, 163, 184, 0.34);
+  background: rgba(9, 14, 28, 0.84);
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: rgba(56, 189, 248, 0.7);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    0 0 0 3px rgba(56, 189, 248, 0.18),
+    0 0 24px -4px rgba(56, 189, 248, 0.35);
+}
+
+/* Floating subtle pulse & fade-in */
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-reveal {
+  animation: reveal-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.42);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-prismatic,
+  .liquid-glass-sheen,
+  .animate-reveal {
+    animation: none !important;
+  }
 }
