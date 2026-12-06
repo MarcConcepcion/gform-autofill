@@ -12,24 +12,24 @@ const ACCENT_MAP: Record<
   { glow: string; border: string }
 > = {
   cyan: {
-    glow: "rgba(56, 189, 248, 0.13)",
-    border: "rgba(125, 211, 252, 0.5)",
+    glow: "rgba(255, 255, 255, 0.34)",
+    border: "rgba(255, 255, 255, 0.95)",
   },
   emerald: {
-    glow: "rgba(16, 185, 129, 0.13)",
-    border: "rgba(110, 231, 183, 0.5)",
+    glow: "rgba(167, 243, 208, 0.28)",
+    border: "rgba(110, 231, 183, 0.9)",
   },
   violet: {
-    glow: "rgba(168, 85, 247, 0.14)",
-    border: "rgba(216, 180, 254, 0.5)",
+    glow: "rgba(221, 214, 254, 0.28)",
+    border: "rgba(196, 181, 253, 0.9)",
   },
   amber: {
-    glow: "rgba(245, 158, 11, 0.13)",
-    border: "rgba(252, 211, 77, 0.48)",
+    glow: "rgba(254, 243, 199, 0.32)",
+    border: "rgba(252, 211, 77, 0.9)",
   },
   rose: {
-    glow: "rgba(244, 63, 94, 0.13)",
-    border: "rgba(253, 164, 175, 0.48)",
+    glow: "rgba(254, 205, 211, 0.3)",
+    border: "rgba(251, 113, 133, 0.88)",
   },
 };
 
@@ -60,8 +60,8 @@ export function SpotlightCard({
       el.style.setProperty("--sy", `${y}px`);
 
       if (tilt) {
-        const rx = ((y / rect.height) - 0.5) * -5.5;
-        const ry = ((x / rect.width) - 0.5) * 5.5;
+        const rx = (y / rect.height - 0.5) * -5.5;
+        const ry = (x / rect.width - 0.5) * 5.5;
         setTiltTransform(
           `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`
         );
@@ -93,6 +93,9 @@ export function SpotlightCard({
       className={`spotlight-card ${className}`}
       {...props}
     >
+      {/* Liquid glass optical refraction & morphing caustic layers */}
+      <span aria-hidden="true" className="spotlight-card-warp" />
+      <span aria-hidden="true" className="spotlight-card-caustic" />
       <div className="relative z-10">{children}</div>
     </div>
   );

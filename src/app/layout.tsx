@@ -1,30 +1,44 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import {
+  Instrument_Serif,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-editorial",
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "FormPulse — Optical Google Form Auto-Filler",
+  title: "FormPulse — Horizon Prism Google Form Auto-Filler",
   description:
-    "Analyze Google Form structures, configure smart or fixed overrides, and run rule-aware batch submissions with live telemetry.",
+    "Analyze Google Form structures, configure smart or fixed overrides, and run rule-aware batch submissions inside an ethereal prism-glass workspace.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      className={`${plusJakarta.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} light h-full antialiased`}
+      style={{ colorScheme: "light" }}
     >
-      <body className="min-h-full flex flex-col bg-[#04060c] text-slate-100 selection:bg-cyan-400/30 selection:text-cyan-100 overflow-x-hidden">
+      <body className="min-h-full flex flex-col bg-[#d7edf2] text-[#0c2433] selection:bg-sky-200/70 selection:text-[#082030] overflow-x-hidden">
         {children}
       </body>
     </html>

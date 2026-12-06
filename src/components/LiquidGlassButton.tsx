@@ -37,8 +37,8 @@ export function LiquidGlassButton({
       el.style.setProperty("--my", `${relY}px`);
 
       if (magnetic) {
-        const dx = (relX / rect.width - 0.5) * 8;
-        const dy = (relY / rect.height - 0.5) * 6;
+        const dx = (relX / rect.width - 0.5) * 9;
+        const dy = (relY / rect.height - 0.5) * 6.5;
         setOffset({ x: dx, y: dy });
       }
     }
@@ -64,18 +64,18 @@ export function LiquidGlassButton({
             ? `translate3d(${offset.x}px, ${offset.y}px, 0)`
             : undefined,
       }}
-      className={`liquid-glass-btn group inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold tracking-tight text-white cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/80 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`liquid-glass-btn group inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold tracking-tight text-[#072233] cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/80 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       {...props}
     >
-      {/* True SVG-warped optical backdrop layer */}
+      {/* Hover-activated SVG Glass Prism Warp + RGB Dispersion Layer */}
       <span aria-hidden="true" className="liquid-glass-warp" />
-      {/* Sweeping caustic specular beam */}
+      {/* Sweeping spectral prism glare */}
       <span aria-hidden="true" className="liquid-glass-sheen" />
 
-      <span className="relative z-10 inline-flex items-center justify-center gap-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+      <span className="relative z-10 inline-flex items-center justify-center gap-2 drop-shadow-[0_1px_8px_rgba(255,255,255,0.65)]">
         {loading && (
           <svg
-            className="h-4 w-4 animate-spin text-white/90"
+            className="h-4 w-4 animate-spin text-[#0a3147]"
             viewBox="0 0 24 24"
             fill="none"
           >
